@@ -144,6 +144,13 @@ let mk_app appf apparg = (CApp { appf; apparg })#:(Nt.get_arr_rhs appf.ty)
 
 let mk_appop op appopargs =
   let paratys, retty = Nt.destruct_arr_tp op.ty in
+  (match op.x with
+  | Prop.PrimOp _ -> ()
+  | DtConstructor _ ->
+      _assert [%here]
+        "mk_appop: the number of arguments should equal the number of \
+         parameters"
+        (List.length paratys = List.length appopargs));
   let paratys =
     List.sublist paratys ~start_included:(List.length appopargs)
       ~end_excluded:(List.length paratys)
